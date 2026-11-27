@@ -37,11 +37,20 @@ class Source(StrEnum):
 class Status(StrEnum):
     DISCOVERED = "discovered"
     READ = "read"
+    DECIDED = "decided"
     FILED = "filed"
     QUARANTINED = "quarantined"
     DUPLICATE = "duplicate"
     FAILED = "failed"
-    SKIPPED = "skipped"
+
+
+# A terminal item is never moved again by the pipeline. A human can still act on it.
+TERMINAL_STATUSES = frozenset(
+    {Status.FILED.value, Status.QUARANTINED.value, Status.DUPLICATE.value}
+)
+PENDING_STATUSES = frozenset(
+    {Status.DISCOVERED.value, Status.READ.value, Status.DECIDED.value}
+)
 
 
 class Shelf(StrEnum):

@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     def kill_file(self) -> Path:
         return self.data_dir / "KILL"
 
+    @property
+    def checkpoints_path(self) -> Path:
+        return self.data_dir / "checkpoints.sqlite"
+
     def ensure_dirs(self) -> None:
         for path in (
             self.data_dir,
