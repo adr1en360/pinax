@@ -1,0 +1,5 @@
+[project]
+name = "pinax"
+track = "Research & Study"
+license = "MIT"
+pitch = "A personal research librarian that reads, files and briefs new papers unattended."

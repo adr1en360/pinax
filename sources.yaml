@@ -1,0 +1,25 @@
+arxiv:
+  categories:
+    - cs.AI
+    - cs.CL
+    - cs.LG
+  max_results: 20
+  revision_batch: 20
+
+rss:
+  - name: Google AI Blog
+    url: https://blog.google/technology/ai/rss/
+  - name: OpenAI News
+    url: https://openai.com/news/rss.xml
+
+inbox:
+  dir: inbox
+  patterns:
+    - "*.html"
+    - "*.htm"
+    - "*.md"
+    - "*.txt"
+    - "*.json"
+
+limits:
+  max_items_per_run: 3
