@@ -1,0 +1,180 @@
+{
+  "note": "Starting library for the demo. Real papers, real arXiv ids. Claims are written by hand from the abstracts and must be re-checked against the live abstracts before the demo.",
+  "items": [
+    {
+      "arxiv_id": "2210.03629",
+      "version": 1,
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "authors": ["Shunyu Yao", "Jeffrey Zhao", "Dian Yu", "Nan Du", "Izhak Shafran", "Karthik Narasimhan", "Yuan Cao"],
+      "year": 2022,
+      "shelf": "agents",
+      "priority": 1,
+      "topics": ["agents", "tool use", "reasoning"],
+      "summary": "Interleaves reasoning traces with actions in a language model. The interleaving improves grounding on knowledge tasks and makes the model's plan inspectable. Reported gains over acting-only and reasoning-only baselines.",
+      "claims": [
+        {"text": "Interleaving reasoning with actions improves grounding and reduces hallucination compared with acting alone.", "evidence": "reasoning traces help the model induce, track and update action plans"},
+        {"text": "The approach is more interpretable than a model that only emits actions.", "evidence": "the model's internal decision making is more interpretable"}
+      ]
+    },
+    {
+      "arxiv_id": "2302.04761",
+      "version": 1,
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "authors": ["Timo Schick", "Jane Dwivedi-Yu", "Roberto Dessi", "Roberta Raileanu", "Maria Lomeli", "Luke Zettlemoyer", "Nicola Cancedda", "Thomas Scialom"],
+      "year": 2023,
+      "shelf": "agents",
+      "priority": 2,
+      "topics": ["agents", "tool use", "self-supervision"],
+      "summary": "A model annotates its own text with API calls, keeps the calls that lower perplexity, and is fine-tuned on the result. It learns when to call a calculator, a QA system, a search engine and a translator without human labels.",
+      "claims": [
+        {"text": "API calls can be learned with self-supervised annotation rather than human demonstrations.", "evidence": "self-supervised way"},
+        {"text": "A model fine-tuned this way decides itself when a tool call helps.", "evidence": "decides for itself when and how to call which tool"}
+      ]
+    },
+    {
+      "arxiv_id": "2201.11903",
+      "version": 1,
+      "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+      "authors": ["Jason Wei", "Xuezhi Wang", "Dale Schuurmans", "Maarten Bosma", "Brian Ichter", "Fei Xia", "Ed Chi", "Quoc Le", "Denny Zhou"],
+      "year": 2022,
+      "shelf": "agents",
+      "priority": 2,
+      "topics": ["reasoning", "prompting"],
+      "summary": "A few worked examples with intermediate reasoning steps, given in the prompt, improve performance on arithmetic, commonsense and symbolic reasoning. The effect appears with model scale.",
+      "claims": [
+        {"text": "Intermediate reasoning steps in few-shot examples improve multi-step task performance.", "evidence": "a chain of thought"},
+        {"text": "The gain emerges only at sufficiently large model scale.", "evidence": "emerges naturally in sufficiently large language models"}
+      ]
+    },
+    {
+      "arxiv_id": "2303.11366",
+      "version": 1,
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "authors": ["Noah Shinn", "Federico Cassano", "Edward Berman", "Ashwin Gopinath", "Karthik Narasimhan", "Shunyu Yao"],
+      "year": 2023,
+      "shelf": "agents",
+      "priority": 3,
+      "topics": ["agents", "self-improvement"],
+      "summary": "An agent writes a verbal reflection after a failed attempt and keeps it in memory for the next attempt. Later attempts improve without any weight updates.",
+      "claims": [
+        {"text": "Verbal self-reflection improves later attempts without gradient updates.", "evidence": "without updating model weights"},
+        {"text": "Storing reflections in episodic memory helps across attempts.", "evidence": "episodic memory"}
+      ]
+    },
+    {
+      "arxiv_id": "2310.11511",
+      "version": 1,
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "authors": ["Akari Asai", "Zeqiu Wu", "Yizhong Wang", "Avirup Sil", "Hannaneh Hajishirzi"],
+      "year": 2023,
+      "shelf": "retrieval",
+      "priority": 1,
+      "topics": ["retrieval", "grounding", "evaluation"],
+      "summary": "Trains a model to decide when to retrieve and to critique its own output and the retrieved passages with reflection tokens. Reported gains in factuality and citation accuracy over always-retrieve baselines.",
+      "claims": [
+        {"text": "Retrieving on demand beats always retrieving.", "evidence": "adaptively retrieve passages on demand"},
+        {"text": "Self-critique of retrieved evidence improves factuality.", "evidence": "reflection tokens"}
+      ]
+    },
+    {
+      "arxiv_id": "2005.11401",
+      "version": 1,
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "authors": ["Patrick Lewis", "Ethan Perez", "Aleksandra Piktus", "Fabio Petroni", "Vladimir Karpukhin", "Naman Goyal", "Heinrich Kuttler", "Mike Lewis", "Wen-tau Yih", "Tim Rocktaschel", "Sebastian Riedel", "Douwe Kiela"],
+      "year": 2020,
+      "shelf": "retrieval",
+      "priority": 2,
+      "topics": ["retrieval", "generation"],
+      "summary": "A dense retriever feeds a sequence-to-sequence generator. The hybrid produces more specific and diverse answers than a parametric-only model on knowledge-intensive tasks.",
+      "claims": [
+        {"text": "A retriever-generator hybrid produces more specific answers than a parametric model alone.", "evidence": "more specific, diverse and factual"}
+      ]
+    },
+    {
+      "arxiv_id": "2004.04906",
+      "version": 1,
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "authors": ["Vladimir Karpukhin", "Barlas Oguz", "Sewon Min", "Patrick Lewis", "Ledell Wu", "Sergey Edunov", "Danqi Chen", "Wen-tau Yih"],
+      "year": 2020,
+      "shelf": "retrieval",
+      "priority": 3,
+      "topics": ["retrieval", "question answering"],
+      "summary": "A dual-encoder retriever trained on question-passage pairs outperforms a strong BM25 baseline on open-domain QA, especially where lexical overlap is weak.",
+      "claims": [
+        {"text": "Dense dual-encoder retrieval beats BM25 on open-domain QA.", "evidence": "outperforms a strong Lucene-BM25 system"}
+      ]
+    },
+    {
+      "arxiv_id": "2307.03172",
+      "version": 1,
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": ["Nelson F. Liu", "Kevin Lin", "John Hewitt", "Ashwin Paranjape", "Michele Bevilacqua", "Fabio Petroni", "Percy Liang"],
+      "year": 2023,
+      "shelf": "retrieval",
+      "priority": 1,
+      "topics": ["long context", "retrieval", "evaluation"],
+      "summary": "Accuracy on retrieval and QA tasks depends on where the relevant passage sits in a long context. Performance is highest when the passage is first or last and degrades when it is in the middle.",
+      "claims": [
+        {"text": "Model accuracy degrades when relevant information sits in the middle of a long context.", "evidence": "U-shaped performance curve"},
+        {"text": "Longer context does not imply better use of the extra context.", "evidence": "performance can degrade"}
+      ]
+    },
+    {
+      "arxiv_id": "2305.18290",
+      "version": 1,
+      "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+      "authors": ["Rafael Rafailov", "Archit Sharma", "Eric Mitchell", "Stefano Ermon", "Christopher D. Manning", "Chelsea Finn"],
+      "year": 2023,
+      "shelf": "evaluation",
+      "priority": 3,
+      "topics": ["alignment", "preferences", "training"],
+      "summary": "Optimises a language model directly on preference pairs, without a separate reward model or a reinforcement-learning loop. Reported to match or beat RLHF-style baselines at lower cost.",
+      "claims": [
+        {"text": "Preference alignment can be done without a separate reward model.", "evidence": "without a separate reward model"}
+      ]
+    },
+    {
+      "arxiv_id": "2306.05685",
+      "version": 1,
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "authors": ["Lianmin Zheng", "Wei-Lin Chiang", "Ying Sheng", "Siyuan Zhuang", "Zhanghao Wu", "Yonghao Zhuang", "Zi Lin", "Zhuohan Li", "Dacheng Li", "Eric P. Xing", "Hao Zhang", "Joseph E. Gonzalez", "Ion Stoica"],
+      "year": 2023,
+      "shelf": "evaluation",
+      "priority": 2,
+      "topics": ["evaluation", "judging"],
+      "summary": "Strong models used as judges agree with human preferences at a level comparable to human-human agreement on multi-turn questions. The paper documents position, verbosity and self-enhancement bias in judge models.",
+      "claims": [
+        {"text": "LLM judges reach agreement with humans comparable to human-human agreement.", "evidence": "over 80% agreement"},
+        {"text": "LLM judges show position, verbosity and self-enhancement bias.", "evidence": "position bias"}
+      ]
+    },
+    {
+      "arxiv_id": "2309.11495",
+      "version": 1,
+      "title": "Chain-of-Verification Reduces Hallucination in Large Language Models",
+      "authors": ["Shehzaad Dhuliawala", "Mojtaba Komeili", "Jing Xu", "Roberta Raileanu", "Xian Li", "Asli Celikyilmaz", "Jason Weston"],
+      "year": 2023,
+      "shelf": "safety",
+      "priority": 2,
+      "topics": ["hallucination", "verification", "safety"],
+      "summary": "The model drafts an answer, plans verification questions, answers them independently, and revises. Measured hallucination falls against baselines on list-based and factual tasks.",
+      "claims": [
+        {"text": "Independent verification questions reduce hallucinated facts.", "evidence": "reduces hallucination"}
+      ]
+    },
+    {
+      "arxiv_id": "2212.08073",
+      "version": 1,
+      "title": "Constitutional AI: Harmlessness from AI Feedback",
+      "authors": ["Yuntao Bai", "Saurav Kadavath", "Sandipan Kundu", "Amanda Askell", "Jackson Kernion", "Andy Jones", "Anna Chen", "Anna Goldie", "Azalia Mirhoseini", "Cameron McKinnon", "Carol Chen", "Catherine Olsson", "Christopher Olah", "Danny Hernandez", "Dawn Drain", "Deep Ganguli", "Dustin Li", "Eli Tran-Johnson", "Ethan Perez", "Jamie Kerr", "Jared Mueller", "Jeffrey Ladish", "Joshua Landau", "Kamal Ndousse", "Kamil Lukosuite", "Liane Lovitt", "Michael Sellitto", "Miranda Zhang", "Nicholas Schiefer", "Noemi Mercado", "Nova DasSarma", "Robert Lasenby", "Robin Larson", "Sam Ringer", "Sandipan Kundu", "Scott Johnston", "Shauna Kravec", "Sheer El Showk", "Stanislav Fort", "Tamera Lanham", "Timothy Telleen-Lawton", "Tom Conerly", "Tom Henighan", "Tristan Hume", "Samuel R. Bowman", "Zac Hatfield-Dodds", "Ben Mann", "Daniel Amodei", "Nicholas Joseph", "Sam McCandlish", "Tom Brown", "Jared Kaplan"],
+      "year": 2022,
+      "shelf": "safety",
+      "priority": 3,
+      "topics": ["alignment", "safety", "self-critique"],
+      "summary": "Trains a model to critique and revise its own outputs against a written set of principles, then learns from AI preference labels instead of human harm labels.",
+      "claims": [
+        {"text": "A model can revise its own outputs against a written constitution.", "evidence": "critique and revision"}
+      ]
+    }
+  ]
+}

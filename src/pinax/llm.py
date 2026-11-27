@@ -62,7 +62,13 @@ class LLMClient:
         system: str,
         user: str,
     ) -> CallResult:
-        runner = self._client.with_structured_output(schema, include_raw=True)
+        # OpenRouter's OpenAI-compatible route rejects strict json_schema for a
+        # nested Pydantic schema (defaults and optional arrays are not allowed in
+        # strict mode). Function calling carries the same schema and works across
+        # the providers we tested; the response is still validated by Pydantic.
+        runner = self._client.with_structured_output(
+            schema, include_raw=True, method="function_calling"
+        )
         result: dict[str, Any] = await runner.ainvoke(
             [SystemMessage(content=system), HumanMessage(content=user)]
         )
