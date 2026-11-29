@@ -15,7 +15,8 @@ delete. It enforces, in order:
 5. **Path containment** (`R-PATH`): writes resolve inside their root.
 6. **AI cost cap** (`R-COST`): per run and per day, checked before the call.
 7. **Loop guard** (`R-LOOP`): same tool and arguments at most four times per run.
-8. **Soft delete** (`R-DELETE`): move to `data/trash/`, never unlink.
+8. **Soft delete**: the only delete the gateway permits is a move to
+   `data/trash/`, never an unlink. No agent path currently calls it.
 
 Prompt instructions are not a control. The checks run in Python before the call.
 
@@ -36,8 +37,9 @@ closed.
 
 Every call writes an audit row: run, item, step, tool, capability, rule id,
 status, readable redacted arguments, argument SHA-256, result summary and hash,
-cost, duration, timestamp. The trace view and `pinax trace` replay it. Secrets
-are redacted by key name; long strings are truncated, not silently dropped.
+cost, duration, timestamp. The console monitor replays it, and full run logs
+are kept in `traces/`. Secrets are redacted by key name; long strings are
+truncated, not silently dropped.
 
 ## Taint model
 
@@ -70,8 +72,9 @@ are redacted by key name; long strings are truncated, not silently dropped.
 - **Model error**: a cheap model can misread a claim. Evidence spans and the
   trace make it reviewable.
 - **PDF parsing**: malformed PDFs fail closed into quarantine or `failed`.
-- **Keenable key**: rotation was skipped by the owner. The key must never enter
-  the repository or the demo; a secret scan runs before the repo is made public.
+- **Keenable key**: Keenable is optional and off by default. Keys live in
+  `.env` only and are never committed; search also works keyless, at lower
+  limits.
 
 ## Trap Pack
 

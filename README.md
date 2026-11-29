@@ -9,7 +9,8 @@ Built for **Agentware 2026**, Research & Study track. MIT.
 
 ## What one run does
 
-1. Discovers new items from arXiv (and optionally RSS, Hacker News, or a local inbox).
+1. Discovers new items from arXiv and a local inbox, and, when enabled in
+   `sources.yaml`, web search through Keenable for watched topics.
 2. Reads each item into a strict schema: title, authors, summary, topics, claims.
 3. Decides: file new, file a revision, mark duplicate, or quarantine.
 4. Files a markdown note on a shelf, draws edges (`revision_of`, `contradicts`,
@@ -54,16 +55,15 @@ uv run pinax run
 | Key | Required | Used for |
 |---|---|---|
 | `OPENROUTER_API_KEY` | yes | Reader and Librarian structured calls |
-| `KEENABLE_API_KEY` | optional | article fetch and discovery (P1) |
+| `KEENABLE_API_KEY` | optional | Keenable search at keyed limits; keyless search works without it |
 
 The default model is `openai/gpt-4o-mini` through OpenRouter. It was tested with
-structured JSON output. Fallbacks are listed in `AGENT.md`. No Anthropic model is
-used.
+structured JSON output. No Anthropic model is used.
 
 ## How it is put together
 
 ```
-sources/      arXiv, RSS, local inbox, Keenable (P1)
+sources/      arXiv, local inbox, Keenable search
 agents/       Reader (extract), Librarian (decide)
 pipeline/     graph, apply, brief, watcher, seed
 policy/       capabilities, kill, URLs/SSRF, paths, taint, loops, redaction
@@ -85,7 +85,8 @@ audit row before and after the call and meters every LLM call.
 - **Taint**: content from a document cannot drive a fetch or a delete. Filing a
   tainted title is allowed because the library is a data sink.
 - **Quarantine**: hostile or unreadable items go to `data/quarantine/` with a reason.
-- **Soft delete**: nothing is unlinked; items move to `data/trash/`.
+- **Soft delete**: the gateway has no hard delete. The only delete-shaped
+  operation is a move to `data/trash/`, and no agent path calls it.
 - **Audit**: readable redacted arguments plus SHA-256 hashes and rule ids.
 - **Cost**: per-run and per-day AI caps. Actual OpenRouter cost is recorded.
 - **Loop guard**: the same tool and arguments cannot repeat more than four times.

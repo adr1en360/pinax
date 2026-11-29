@@ -24,8 +24,8 @@ decision schema. All effects go through the Policy Gateway.
 
 | Capability | What it allows | Guardrail |
 |---|---|---|
-| `net.fetch` | arXiv API/PDF, RSS, allowlisted hosts | HTTPS, host allowlist, private-IP block, no redirects |
-| `net.keenable` | Keenable article fetch | host must be `api.keenable.ai` |
+| `net.fetch` | arXiv API/PDF, allowlisted hosts | HTTPS, host allowlist, private-IP block, no redirects |
+| `net.keenable` | Keenable web search | host must be `api.keenable.ai` |
 | `llm.read` | Reader extraction | tool-less, schema, metered, cost cap |
 | `llm.decide` | Librarian decision | structured fields only, schema, metered |
 | `fs.read` | read inside `data/` | path containment |
@@ -40,8 +40,8 @@ Deny by default. Tainted data cannot drive `net.fetch`, `net.keenable` or
 ## Model
 
 - Provider: OpenRouter, one key.
-- Default: `openai/gpt-4o-mini`.
-- Fallbacks: `google/gemini-2.5-flash-lite`, `qwen/qwen3.7-flash`.
+- Default: `openai/gpt-4o-mini`, set by `PINAX_MODEL`.
+- No automatic fallback: a failed call fails the item, and the run reports it.
 - No Anthropic/Claude model.
 - Every call is metered: model, prompt/completion tokens, cost, latency, status.
 
