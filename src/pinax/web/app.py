@@ -105,6 +105,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         ]
         counts = runtime.store.counts()
         day = runtime.meter.day_snapshot()
+        run_row = runtime.store.get_run(selected) if selected else None
         return {
             "runs": runs,
             "selected": selected,
@@ -115,6 +116,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
             "day": day,
             "run_cost": runtime.store.llm_run_cost(selected) if selected else 0.0,
             "error": state.error,
+            "run_error": str((run_row or {}).get("error") or ""),
             "summary": state.summary.as_dict() if state.summary else None,
         }
 

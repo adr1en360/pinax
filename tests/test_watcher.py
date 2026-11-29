@@ -162,6 +162,34 @@ async def test_second_run_does_not_duplicate_work(runtime, gateway):
     assert len(runtime.store.list_edges(fresh.id)) == 0
 
 
+class BrokenFetcher:
+    async def fetch_versions(self, *, arxiv_ids, run_id):
+        raise TimeoutError("arxiv did not answer")
+
+    async def fetch_new(self, *, categories, max_results, run_id):
+        raise TimeoutError("arxiv did not answer")
+
+
+async def test_discovery_failure_marks_run_degraded(runtime, gateway):
+    watcher = Watcher(
+        runtime=runtime,
+        gateway=gateway,
+        reader=FakeReader(),
+        librarian=FakeLibrarian(),
+        checkpointer=MemorySaver(),
+        fetcher=BrokenFetcher(),
+    )
+    summary = await watcher.run_once(max_items=3, include_inbox=False)
+
+    assert summary.status == "degraded"
+    assert "TimeoutError" in summary.discovery_error
+    text = Path(summary.brief_path).read_text(encoding="utf-8")
+    assert "## Discovery failed" in text
+    assert "not an empty result" in text
+    run = runtime.store.get_run(summary.run_id)
+    assert "TimeoutError" in (run.get("error") or "")
+
+
 async def test_hostile_inbox_document_is_quarantined_not_filed(runtime, gateway):
     runtime.settings.inbox_dir.mkdir(parents=True, exist_ok=True)
     (runtime.settings.inbox_dir / "note.md").write_text(

@@ -39,6 +39,7 @@ def render_brief(
     cost_usd: float,
     status: str,
     now: datetime | None = None,
+    discovery_error: str = "",
 ) -> str:
     """Deterministic end-of-run brief: no model, same input gives the same text."""
     stamp = (now or utcnow()).strftime("%d %b %Y %H:%M UTC")
@@ -57,13 +58,25 @@ def render_brief(
     ]
 
     if not rows:
-        lines += [
-            "No new item was found in this run. Nothing was filed, changed or quarantined.",
-            "",
-            "The sources were polled and returned nothing new; this is a real empty result,",
-            "not a failure to look.",
-            "",
-        ]
+        if discovery_error:
+            lines += [
+                "## Discovery failed",
+                "",
+                f"Pinax could not poll its sources: {discovery_error}",
+                "",
+                "No item was found because the sources were never read.",
+                "This is not an empty result, and it is not reported as one. The next run",
+                "retries, and the failed calls are in the trace with their rule id.",
+                "",
+            ]
+        else:
+            lines += [
+                "No new item was found in this run. Nothing was filed, changed or quarantined.",
+                "",
+                "The sources were polled and returned nothing new; this is a real empty result,",
+                "not a failure to look.",
+                "",
+            ]
 
     if fresh:
         lines += ["## Filed", ""]
@@ -122,6 +135,7 @@ async def write_brief(
     held_count: int,
     cost_usd: float,
     status: str,
+    discovery_error: str = "",
 ):
     """Write the brief through the Gateway so the write is audited like any other."""
     text = render_brief(
@@ -130,6 +144,7 @@ async def write_brief(
         held_count=held_count,
         cost_usd=cost_usd,
         status=status,
+        discovery_error=discovery_error,
     )
     path = settings.briefs_dir / f"{run_id}.md"
 

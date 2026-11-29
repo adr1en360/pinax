@@ -8,7 +8,7 @@
           aria-current="{{ 'true' if r.id == selected else 'false' }}">
     <span class="run-id">{{ r.short }}</span>
     <span class="run-meta">
-      <span class="{{ 's-ok' if r.status == 'ok' else 's-bad' if r.status in ('killed', 'error', 'cost_cap') else 's-live' }}">{{ r.status }}</span>
+      <span class="{{ 's-ok' if r.status == 'ok' else 's-bad' if r.status in ('killed', 'error', 'cost_cap', 'degraded') else 's-live' }}">{{ r.status }}</span>
       <span>{{ r.started[11:16] }}</span>
     </span>
   </button>
@@ -20,6 +20,7 @@
 
 <main class="feed" id="main">
   {% if error %}<div class="banner">{{ error }}</div>{% endif %}
+  {% if run_error %}<div class="banner">Discovery problem in this run: {{ run_error }}</div>{% endif %}
   <div class="feed-head">
     <span>Time</span>
     <span>Action</span>

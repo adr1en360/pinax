@@ -89,7 +89,8 @@ class ArxivFetcher:
 
     async def _get(self, url: str, *, run_id: str, step: str) -> str:
         async def fetch() -> str:
-            async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=False) as client:
+            timeout = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)
+            async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
                 response = await client.get(url, headers={"User-Agent": "pinax/0.1 (research agent)"})
                 response.raise_for_status()
                 return response.text

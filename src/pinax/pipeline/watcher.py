@@ -38,6 +38,7 @@ class RunSummary:
     brief_path: str = ""
     cost_usd: float = 0.0
     error: str = ""
+    discovery_error: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -69,9 +70,12 @@ class Watcher:
         self.checkpointer = checkpointer
         self.fetcher = fetcher or ArxivFetcher(gateway)
 
-    async def _discover(self, run_id: str, *, include_inbox: bool) -> list[RawItem]:
+    async def _discover(
+        self, run_id: str, *, include_inbox: bool
+    ) -> tuple[list[RawItem], list[str]]:
         store = self.store
         found: list[RawItem] = []
+        errors: list[str] = []
         seen: set[str] = set()
 
         def add(item: RawItem) -> None:
@@ -96,8 +100,9 @@ class Watcher:
                 versions = await self.fetcher.fetch_versions(arxiv_ids=ids, run_id=run_id)
             except (KillSwitchTripped, CostCapExceeded):
                 raise
-            except Exception:
+            except Exception as exc:
                 versions = []
+                errors.append(f"revision watch failed: {type(exc).__name__}: {exc}")
             newest: dict[str, RawItem] = {}
             for item in versions:
                 current = newest.get(str(item.arxiv_id))
@@ -126,14 +131,15 @@ class Watcher:
             )
         except (KillSwitchTripped, CostCapExceeded):
             raise
-        except Exception:
+        except Exception as exc:
             fresh = []
+            errors.append(f"arXiv discovery failed: {type(exc).__name__}: {exc}")
         for item in fresh:
             if item.arxiv_id and self.store.latest_arxiv(str(item.arxiv_id)):
                 continue
             add(item)
 
-        return found
+        return found, errors
 
     def _item_from_row(self, row: dict) -> RawItem | None:
         """Rebuild a pending item from the index. The abstract is enough to re-read."""
@@ -190,7 +196,11 @@ class Watcher:
         status = "ok"
 
         try:
-            items = (await self._discover(run_id, include_inbox=include_inbox))[:limit]
+            discovered, discovery_errors = await self._discover(
+                run_id, include_inbox=include_inbox
+            )
+            summary.discovery_error = "; ".join(discovery_errors)[:400]
+            items = discovered[:limit]
             summary.discovered = len(items)
             for item in items:
                 self.store.upsert_item(item, run_id)
@@ -218,6 +228,8 @@ class Watcher:
             status = "error"
             summary.error = f"{type(exc).__name__}: {exc}"
         finally:
+            if summary.discovery_error and status == "ok":
+                status = "degraded"
             summary.status = status
             summary.cost_usd = self.store.llm_run_cost(run_id)
             rows = self.store.items_for_run(run_id)
@@ -231,11 +243,14 @@ class Watcher:
                     held_count=held,
                     cost_usd=summary.cost_usd,
                     status=status,
+                    discovery_error=summary.discovery_error,
                 )
                 summary.brief_path = str(path)
             except Exception as exc:
                 summary.error = summary.error or f"brief failed: {exc}"
-            self.store.finish_run(run_id, status, summary.error or None)
+            self.store.finish_run(
+                run_id, status, summary.error or summary.discovery_error or None
+            )
 
         return summary
 
