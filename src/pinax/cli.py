@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import argparse
 import asyncio
@@ -30,6 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--port", type=int, default=8000)
     run.add_argument("--no-autostart", action="store_true", help="do not start a run on launch")
     demo = sub.add_parser("demo", help="seed if empty, then serve and run once unattended")
+    demo.add_argument("--port", type=int, default=8000)
     demo.add_argument("--max-items", type=int, default=None)
     kill = sub.add_parser("kill", help="trip the kill switch")
     kill.add_argument("--reason", default="manual")
