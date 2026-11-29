@@ -30,6 +30,7 @@ class Source(StrEnum):
     ARXIV = "arxiv"
     RSS = "rss"
     HN = "hn"
+    KEENABLE = "keenable"
     LINK = "link"
     LOCAL = "local"
 

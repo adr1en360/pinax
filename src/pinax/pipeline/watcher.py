@@ -13,6 +13,7 @@ from ..models import RawItem, Status, make_item_id
 from ..policy.errors import CostCapExceeded, KillSwitchTripped
 from ..runtime import Runtime
 from ..sources.arxiv import ArxivFetcher
+from ..sources.keenable import KeenableSearcher
 from ..sources.local import read_inbox
 from .apply import apply_decision
 from .brief import write_brief
@@ -60,6 +61,7 @@ class Watcher:
         librarian: Librarian,
         checkpointer: BaseCheckpointSaver,
         fetcher: ArxivFetcher | None = None,
+        searcher: KeenableSearcher | None = None,
     ):
         self.runtime = runtime
         self.settings = runtime.settings
@@ -69,6 +71,9 @@ class Watcher:
         self.librarian = librarian
         self.checkpointer = checkpointer
         self.fetcher = fetcher or ArxivFetcher(gateway)
+        self.searcher = searcher or KeenableSearcher(
+            gateway, api_key=self.settings.keenable_key()
+        )
 
     async def _discover(
         self, run_id: str, *, include_inbox: bool
@@ -138,6 +143,24 @@ class Watcher:
             if item.arxiv_id and self.store.latest_arxiv(str(item.arxiv_id)):
                 continue
             add(item)
+
+        # 5. Keenable web search, one search per watched topic, when enabled.
+        keenable = self.runtime.sources.keenable
+        if keenable.enabled and keenable.topics:
+            for topic in keenable.topics:
+                try:
+                    results = await self.searcher.search(
+                        topic=topic,
+                        max_results=keenable.max_results,
+                        run_id=run_id,
+                    )
+                except (KillSwitchTripped, CostCapExceeded):
+                    raise
+                except Exception as exc:  # noqa: BLE001 - search failure degrades, not crashes
+                    errors.append(f"Keenable search failed: {type(exc).__name__}: {exc}")
+                    continue
+                for item in results:
+                    add(item)
 
         return found, errors
 

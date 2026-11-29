@@ -121,6 +121,12 @@ class RssSource(BaseModel):
     url: str
 
 
+class KeenableSource(BaseModel):
+    enabled: bool = False
+    topics: list[str] = Field(default_factory=list)
+    max_results: int = 5
+
+
 class InboxSource(BaseModel):
     dir: str = "inbox"
     patterns: list[str] = Field(
@@ -133,6 +139,7 @@ class Sources(BaseModel):
 
     arxiv: ArxivSource = Field(default_factory=ArxivSource)
     rss: list[RssSource] = Field(default_factory=list)
+    keenable: KeenableSource = Field(default_factory=KeenableSource)
     inbox: InboxSource = Field(default_factory=InboxSource)
 
     def allowed_domains(self) -> set[str]:

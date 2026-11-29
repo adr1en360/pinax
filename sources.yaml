@@ -12,6 +12,11 @@ rss:
   - name: OpenAI News
     url: https://openai.com/news/rss.xml
 
+keenable:
+  enabled: false
+  topics: []
+  max_results: 5
+
 inbox:
   dir: inbox
   patterns:
