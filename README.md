@@ -33,6 +33,10 @@ uv run pinax demo             # seeds the library, starts the app, runs once
 Open <http://127.0.0.1:8000>. The run starts immediately. No keyboard input is
 needed after the command.
 
+A full run costs about $0.003 in model calls at current prices. Per-run and
+per-day caps are set in `.env`. Real traces from live runs, including one
+stopped by the kill switch, are in `traces/`.
+
 To watch continuously:
 
 ```bash
