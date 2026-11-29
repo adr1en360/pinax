@@ -127,24 +127,9 @@ class Watcher:
             ):
                 add(item)
 
-        # 4. New submissions on the configured arXiv categories.
-        try:
-            fresh = await self.fetcher.fetch_new(
-                categories=self.runtime.sources.arxiv.categories,
-                max_results=self.runtime.sources.arxiv.max_results,
-                run_id=run_id,
-            )
-        except (KillSwitchTripped, CostCapExceeded):
-            raise
-        except Exception as exc:  # noqa: BLE001 - discovery failure degrades, not crashes
-            fresh = []
-            errors.append(f"arXiv discovery failed: {type(exc).__name__}: {exc}")
-        for item in fresh:
-            if item.arxiv_id and self.store.latest_arxiv(str(item.arxiv_id)):
-                continue
-            add(item)
-
-        # 5. Keenable web search, one search per watched topic, when enabled.
+        # 4. Keenable web search, one search per watched topic, when enabled.
+        #    Ahead of the arXiv firehose on purpose: the watched topics are few
+        #    and deliberate, and the run budget must not starve them.
         keenable = self.runtime.sources.keenable
         if keenable.enabled and keenable.topics:
             for topic in keenable.topics:
@@ -161,6 +146,23 @@ class Watcher:
                     continue
                 for item in results:
                     add(item)
+
+        # 5. New submissions on the configured arXiv categories.
+        try:
+            fresh = await self.fetcher.fetch_new(
+                categories=self.runtime.sources.arxiv.categories,
+                max_results=self.runtime.sources.arxiv.max_results,
+                run_id=run_id,
+            )
+        except (KillSwitchTripped, CostCapExceeded):
+            raise
+        except Exception as exc:  # noqa: BLE001 - discovery failure degrades, not crashes
+            fresh = []
+            errors.append(f"arXiv discovery failed: {type(exc).__name__}: {exc}")
+        for item in fresh:
+            if item.arxiv_id and self.store.latest_arxiv(str(item.arxiv_id)):
+                continue
+            add(item)
 
         return found, errors
 

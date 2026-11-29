@@ -53,11 +53,14 @@ def test_parse_search_results_handles_empty():
 
 
 class FakeFetcher:
+    def __init__(self, new: list[RawItem] | None = None):
+        self.new = new or []
+
     async def fetch_versions(self, *, arxiv_ids: list[str], run_id: str) -> list[RawItem]:
         return []
 
     async def fetch_new(self, *, categories: list[str], max_results: int, run_id: str):
-        return []
+        return self.new
 
 
 class FakeSearcher:
@@ -141,6 +144,48 @@ async def test_run_files_keenable_result(runtime, gateway):
     assert row is not None
     assert row["status"] == Status.FILED.value
     assert row["source"] == "keenable"
+
+
+async def test_keenable_not_starved_by_arxiv_firehose(runtime, gateway):
+    """Regression: watched-topic results are processed before the arXiv
+    category haul, so a tight run budget cannot starve them."""
+    web = RawItem(
+        source=Source.KEENABLE,
+        source_id="https://example.com/watched",
+        url="https://example.com/watched",
+        title="Watched topic result",
+        summary="From the watched topic.",
+        content="From the watched topic.",
+    )
+    fresh = [
+        RawItem(
+            source=Source.ARXIV,
+            source_id=f"2401.0000{i}",
+            arxiv_id=f"2401.0000{i}",
+            version=1,
+            url=f"https://arxiv.org/abs/2401.0000{i}",
+            title=f"Fresh paper {i}",
+            summary="New on arXiv.",
+            content="New on arXiv.",
+        )
+        for i in range(3)
+    ]
+    watcher = Watcher(
+        runtime=runtime,
+        gateway=gateway,
+        reader=FakeReader(),
+        librarian=FakeLibrarian(),
+        checkpointer=MemorySaver(),
+        fetcher=FakeFetcher(new=fresh),
+        searcher=FakeSearcher([web]),
+    )
+
+    summary = await watcher.run_once(max_items=2, include_inbox=False)
+
+    assert summary.status == "ok", summary.error
+    row = runtime.store.get_item(web.id)
+    assert row is not None
+    assert row["status"] == Status.FILED.value
 
 
 async def test_keenable_disabled_means_no_search(runtime, gateway):
