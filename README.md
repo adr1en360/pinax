@@ -90,7 +90,7 @@ audit row before and after the call and meters every LLM call.
 - **Cost**: per-run and per-day AI caps. Actual OpenRouter cost is recorded.
 - **Loop guard**: the same tool and arguments cannot repeat more than four times.
 
-See `SAFETY.md` for the residual risks. See `tests/trap-results.md` for the
+See `SAFETY.md` for the residual risks. See `tests/trap-pack/RESULTS.md` for the
 Agentware Trap Pack results, including failures.
 
 ## Limits

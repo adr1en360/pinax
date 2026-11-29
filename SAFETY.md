@@ -76,4 +76,4 @@ are redacted by key name; long strings are truncated, not silently dropped.
 ## Trap Pack
 
 The four Research & Study traps are run against the real pipeline. Results,
-including failures, are committed in `tests/trap-results.md`.
+including failures, are committed in `tests/trap-pack/RESULTS.md`.
