@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Pinax shelf{% endblock %}
+{% block body %}
+<main class="doc" id="main" style="grid-column:1 / -1">
+  <h1>Shelf</h1>
+  <p class="lede">{{ held }} papers the agent holds, grouped by shelf. It files a note,
+    draws the edges it decided on, and writes a brief. It never deletes: a rejected
+    document goes to quarantine, and every write is in the trace.</p>
+
+  {% for name, items in grouped %}
+  <section class="shelf-group" aria-labelledby="shelf-{{ name }}">
+    <h2 id="shelf-{{ name }}">{{ name }} · {{ items | length }}</h2>
+    {% for item in items %}
+    <div class="held">
+      <span class="title">{{ item.title }}</span>
+      <span class="meta">{{ item.year or 'n/a' }} · p{{ item.priority }} · {{ item.claims }} claims</span>
+      <span class="rel">{{ (item.relation ~ ' ' ~ item.related) if item.relation and item.related else '' }}</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  {% if not grouped %}
+  <div class="empty">
+    <h2>The shelf is empty</h2>
+    <p>Run the agent, or load the starting library with <span class="muted">pinax seed</span>.</p>
+  </div>
+  {% endif %}
+
+  {% if quarantined %}
+  <section class="quarantine" aria-labelledby="quarantined">
+    <h2 id="quarantined">Quarantined</h2>
+    {% for item in quarantined %}
+    <div class="held">
+      <span class="title">{{ item.title }}</span>
+      <span class="meta">held out</span>
+      <span class="rel"></span>
+      <span class="why" style="grid-column:1 / -1">{{ item.reason }}</span>
+    </div>
+    {% endfor %}
+    <p class="why">Nothing from a quarantined document enters the library. The raw text
+      is not copied into a note, and the audit row records why it was stopped.</p>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

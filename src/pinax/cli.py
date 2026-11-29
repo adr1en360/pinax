@@ -26,7 +26,10 @@ def _parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="one unattended run: discover, read, decide, file, brief")
     run.add_argument("--max-items", type=int, default=None)
     run.add_argument("--no-inbox", action="store_true", help="skip the local inbox")
-    demo = sub.add_parser("demo", help="seed if empty, then one unattended run")
+    run = sub.add_parser("serve", help="run the console in the browser")
+    run.add_argument("--port", type=int, default=8000)
+    run.add_argument("--no-autostart", action="store_true", help="do not start a run on launch")
+    demo = sub.add_parser("demo", help="seed if empty, then serve and run once unattended")
     demo.add_argument("--max-items", type=int, default=None)
     kill = sub.add_parser("kill", help="trip the kill switch")
     kill.add_argument("--reason", default="manual")
@@ -66,6 +69,27 @@ async def _run(*, do_seed: bool, max_items: int | None, include_inbox: bool) -> 
     return 0 if summary.status in {"ok", "killed", "cost_cap"} else 1
 
 
+def _serve(*, seed: bool, port: int, autostart: bool) -> int:
+    import os
+
+    import uvicorn
+
+    from .web.app import create_app
+
+    runtime = build_runtime()
+    if seed:
+        seeded = asyncio.run(seed_library(runtime=runtime, gateway=runtime.gateway()))
+        print(f"seed: {seeded}")
+    os.environ["PINAX_AUTOSTART"] = "1" if autostart else "0"
+    app = create_app(runtime)
+    url = f"http://127.0.0.1:{port}"
+    print(f"Pinax console: {url}")
+    if autostart:
+        print("The run starts on its own. No keyboard input is needed after this line.")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     runtime = build_runtime()
@@ -97,9 +121,11 @@ def main(argv: list[str] | None = None) -> int:
             _run(do_seed=False, max_items=args.max_items, include_inbox=not args.no_inbox)
         )
 
-    if args.command == "demo":
-        return asyncio.run(
-            _run(do_seed=True, max_items=args.max_items, include_inbox=True)
+    if args.command in {"serve", "demo"}:
+        return _serve(
+            seed=args.command == "demo",
+            port=int(getattr(args, "port", 8000)),
+            autostart=args.command == "demo" or not getattr(args, "no_autostart", False),
         )
 
     if args.command == "kill":

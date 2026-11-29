@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Pinax console{% endblock %}
+{% block body %}
+<aside class="rail" aria-label="Runs">
+  <div class="rail-head">Runs</div>
+  {% for r in runs %}
+  <button class="run" type="button" data-run="{{ r.id }}"
+          aria-current="{{ 'true' if r.id == selected else 'false' }}">
+    <span class="run-id">{{ r.short }}</span>
+    <span class="run-meta">
+      <span class="{{ 's-ok' if r.status == 'ok' else 's-bad' if r.status in ('killed', 'error', 'cost_cap') else 's-live' }}">{{ r.status }}</span>
+      <span>{{ r.started[11:16] }}</span>
+    </span>
+  </button>
+  {% endfor %}
+  {% if not runs %}
+  <p class="muted" style="padding:14px 16px;font-size:12.5px">No runs yet.</p>
+  {% endif %}
+</aside>
+
+<main class="feed" id="main">
+  {% if error %}<div class="banner">{{ error }}</div>{% endif %}
+  <div class="feed-head">
+    <span>Time</span>
+    <span>Action</span>
+    <span class="right">Cost</span>
+    <span class="right dur">ms</span>
+  </div>
+
+  <ul class="events" id="events" data-run="{{ selected }}">
+    {% for e in events %}
+    <li class="event" tabindex="0" data-id="{{ e.id }}"
+        data-step="{{ e.step }}" data-tool="{{ e.tool }}" data-rule="{{ e.rule }}"
+        data-status="{{ e.status }}" data-at="{{ e.at }}" data-item="{{ e.item }}"
+        data-cost="{{ e.cost }}" data-duration="{{ e.duration }}"
+        data-hash="{{ e.args_hash }}" data-result="{{ e.summary }}"
+        data-args='{{ e.args | tojson }}'
+        aria-current="{{ 'true' if loop.last else 'false' }}">
+      <span class="t">{{ e.at }}</span>
+      <span class="what">
+        <span class="line1">
+          <span class="step">{{ e.step }}</span>
+          <span class="tool">{{ e.tool }}</span>
+          {% if e.rule %}
+          <span class="rule {{ 'blocked' if e.status == 'blocked' else 'ok' if e.status == 'ok' else '' }}">{{ e.rule }}</span>
+          {% endif %}
+        </span>
+        <span class="summary">{{ e.summary }}</span>
+      </span>
+      <span class="num">{{ '$%.4f'|format(e.cost) }}</span>
+      <span class="num dur">{{ e.duration }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if not events %}
+  <div class="empty">
+    <h2>Nothing has run yet</h2>
+    <p>Start a run: the agent polls arXiv, reads each new paper through the tool-less
+      Reader, decides against your library, files it, and writes a brief. Every step
+      lands here with its rule id, hash and cost.</p>
+    <button class="btn" type="button" data-action="run">Start run</button>
+  </div>
+  {% endif %}
+</main>
+
+<aside class="detail" aria-label="Trace">
+  <div class="panel-head">Trace</div>
+  <div class="trace" id="trace">
+    {% if events %}
+    {% set e = events[-1] %}
+    <h2 class="trace-title">{{ e.step }} · {{ e.tool }}</h2>
+    <div class="trace-sub">{{ e.rule }} {{ e.status }} {{ e.at }}</div>
+    <dl class="kv">
+      <dt>Item</dt><dd>{{ e.item or 'none' }}</dd>
+      <dt>Args</dt><dd>{{ e.args | tojson }}</dd>
+      <dt>Arg hash</dt><dd>{{ e.args_hash }}</dd>
+      <dt>Result</dt><dd class="plain">{{ e.summary }}</dd>
+      <dt>Cost</dt><dd>${{ '%.6f'|format(e.cost) }}</dd>
+      <dt>Time</dt><dd>{{ e.duration }} ms</dd>
+    </dl>
+    {% if e.status == 'blocked' %}
+    <div class="callout">Blocked by {{ e.rule }}. The call did not run, and this audit
+      row is the evidence a human can replay.</div>
+    {% endif %}
+    {% else %}
+    <div class="trace">
+      <p class="muted" style="font-size:12.5px">Select a row to see the arguments,
+        hashes and cost the agent recorded for it.</p>
+    </div>
+    {% endif %}
+  </div>
+</aside>
+{% endblock %}
