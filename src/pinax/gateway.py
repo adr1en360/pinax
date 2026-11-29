@@ -127,7 +127,11 @@ class Gateway:
             except PathViolation as exc:
                 self._block(call, exc, "R-PATH")
 
-        if not self.meter.can_spend(call.run_id, estimated_cost):
+        # The cap governs AI spend only. A capped run must still be able to write its
+        # brief, quarantine evidence, and finish its audit trail.
+        if call.capability in LLM and not self.meter.can_spend(
+            call.run_id, estimated_cost
+        ):
             self._block(
                 call,
                 CostCapExceeded(

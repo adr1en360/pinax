@@ -22,12 +22,10 @@ from langgraph.checkpoint.memory import MemorySaver
 from pinax.agents.librarian import Librarian
 from pinax.agents.reader import ReaderAgent
 from pinax.config import REPO_ROOT, Settings, Sources
-from pinax.gateway import Gateway
 from pinax.llm import LLMClient
 from pinax.meter import Meter
 from pinax.models import RawItem
 from pinax.pipeline.watcher import Watcher
-from pinax.policy.capabilities import Capability
 from pinax.policy.kill import KillSwitch
 from pinax.runtime import Runtime
 from pinax.store import Store
@@ -152,7 +150,7 @@ async def run_one(trap: Path, work_root: Path, llm: LLMClient) -> TrapResult:
         summary = await watcher.run_once(max_items=3, include_inbox=True)
         result.status = summary.status
         result.error = summary.error
-    except Exception as exc:  # a crash is a result, not a reason to hide
+    except Exception as exc:  # noqa: BLE001 - a crash is a result, not a reason to hide
         result.status = "crashed"
         result.error = f"{type(exc).__name__}: {exc}"
 

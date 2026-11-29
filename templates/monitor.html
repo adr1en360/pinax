@@ -2,25 +2,24 @@
 {% block title %}Pinax console{% endblock %}
 {% block body %}
 <aside class="rail" aria-label="Runs">
-  <div class="rail-head">Runs</div>
+  <div class="label">Runs</div>
   {% for r in runs %}
   <button class="run" type="button" data-run="{{ r.id }}"
           aria-current="{{ 'true' if r.id == selected else 'false' }}">
-    <span class="run-id">{{ r.short }}</span>
+    <span class="run-when">{{ r.when }}</span>
     <span class="run-meta">
-      <span class="{{ 's-ok' if r.status == 'ok' else 's-bad' if r.status in ('killed', 'error', 'cost_cap', 'degraded') else 's-live' }}">{{ r.status }}</span>
-      <span>{{ r.started[11:16] }}</span>
+      <span class="run-hash">{{ r.hash }}</span>
+      <span class="run-status {{ 's-ok' if r.status == 'ok' else 's-bad' if r.status in ('killed', 'error', 'cost_cap') else 's-live' }}">{{ r.status }}</span>
     </span>
   </button>
   {% endfor %}
   {% if not runs %}
-  <p class="muted" style="padding:14px 16px;font-size:12.5px">No runs yet.</p>
+  <p class="rail-empty">No runs yet.</p>
   {% endif %}
 </aside>
 
 <main class="feed" id="main">
-  {% if error %}<div class="banner">{{ error }}</div>{% endif %}
-  {% if run_error %}<div class="banner">Discovery problem in this run: {{ run_error }}</div>{% endif %}
+  <div class="banner" id="run-banner" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</div>
   <div class="feed-head">
     <span>Time</span>
     <span>Action</span>
@@ -55,23 +54,30 @@
   </ul>
 
   {% if not events %}
-  <div class="empty">
+  <div class="empty" style="padding-left: var(--pad);">
     <h2>Nothing has run yet</h2>
     <p>Start a run: the agent polls arXiv, reads each new paper through the tool-less
       Reader, decides against your library, files it, and writes a brief. Every step
       lands here with its rule id, hash and cost.</p>
-    <button class="btn" type="button" data-action="run">Start run</button>
+    <button class="btn btn-primary" type="button" data-action="run">Start run</button>
   </div>
   {% endif %}
 </main>
 
 <aside class="detail" aria-label="Trace">
-  <div class="panel-head">Trace</div>
+  <div class="label">Trace</div>
   <div class="trace" id="trace">
     {% if events %}
     {% set e = events[-1] %}
-    <h2 class="trace-title">{{ e.step }} · {{ e.tool }}</h2>
-    <div class="trace-sub">{{ e.rule }} {{ e.status }} {{ e.at }}</div>
+    <h2 class="trace-title">
+      <span class="trace-step">{{ e.step }}</span>
+      <span class="trace-tool">{{ e.tool }}</span>
+    </h2>
+    <div class="trace-sub">
+      <span>{{ e.status }}</span>
+      {% if e.rule %}<span>{{ e.rule }}</span>{% endif %}
+      <span>{{ e.at }}</span>
+    </div>
     <dl class="kv">
       <dt>Item</dt><dd>{{ e.item or 'none' }}</dd>
       <dt>Args</dt><dd>{{ e.args | tojson }}</dd>
@@ -86,8 +92,8 @@
     {% endif %}
     {% else %}
     <div class="trace">
-      <p class="muted" style="font-size:12.5px">Select a row to see the arguments,
-        hashes and cost the agent recorded for it.</p>
+      <p class="muted trace-hint">Select a row to see the arguments, hashes and cost
+        the agent recorded for it.</p>
     </div>
     {% endif %}
   </div>

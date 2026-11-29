@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-import pytest
-
 from pinax.pipeline.brief import render_brief
 
 NOW = datetime(2026, 11, 29, 9, 0, tzinfo=UTC)

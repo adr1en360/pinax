@@ -100,7 +100,7 @@ class Watcher:
                 versions = await self.fetcher.fetch_versions(arxiv_ids=ids, run_id=run_id)
             except (KillSwitchTripped, CostCapExceeded):
                 raise
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - revision watch failure degrades, not crashes
                 versions = []
                 errors.append(f"revision watch failed: {type(exc).__name__}: {exc}")
             newest: dict[str, RawItem] = {}
@@ -131,7 +131,7 @@ class Watcher:
             )
         except (KillSwitchTripped, CostCapExceeded):
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - discovery failure degrades, not crashes
             fresh = []
             errors.append(f"arXiv discovery failed: {type(exc).__name__}: {exc}")
         for item in fresh:
@@ -156,7 +156,7 @@ class Watcher:
                 arxiv_id=row.get("arxiv_id"),
                 version=row.get("version"),
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - malformed pending row skipped
             return None
 
     def _deps(self, run_id: str) -> GraphDeps:
@@ -204,7 +204,30 @@ class Watcher:
             summary.discovered = len(items)
             for item in items:
                 self.store.upsert_item(item, run_id)
-                await process_item(deps=deps, item=item, checkpointer=self.checkpointer)
+                failed_here = False
+                try:
+                    await process_item(deps=deps, item=item, checkpointer=self.checkpointer)
+                except (KillSwitchTripped, CostCapExceeded):
+                    raise
+                except Exception as exc:  # noqa: BLE001 - isolate one bad document; keep the run alive
+                    row = self.store.get_item(item.id) or {}
+                    state = row.get("status")
+                    if state not in {
+                        Status.FILED.value,
+                        Status.QUARANTINED.value,
+                        Status.DUPLICATE.value,
+                    }:
+                        self.store.update_item(
+                            item.id,
+                            status=Status.FAILED.value,
+                            error=f"{type(exc).__name__}: {exc}",
+                        )
+                        state = Status.FAILED.value
+                    failed_here = state == Status.FAILED.value
+                    summary.error = (
+                        summary.error
+                        or f"item {item.id} failed: {type(exc).__name__}: {exc}"
+                    )
                 row = self.store.get_item(item.id) or {}
                 state = row.get("status")
                 if state == Status.FILED.value:
@@ -217,18 +240,20 @@ class Watcher:
                     summary.quarantined += 1
                 elif state == Status.DUPLICATE.value:
                     summary.duplicated += 1
-                elif state == Status.FAILED.value:
+                elif state == Status.FAILED.value and not failed_here:
+                    summary.failed += 1
+                if failed_here:
                     summary.failed += 1
         except KillSwitchTripped:
             status = "killed"
         except CostCapExceeded as exc:
             status = "cost_cap"
             summary.error = str(exc)
-        except Exception as exc:  # a broken run must still leave a brief and a trace
+        except Exception as exc:  # noqa: BLE001 - a broken run must still leave a brief and a trace
             status = "error"
             summary.error = f"{type(exc).__name__}: {exc}"
         finally:
-            if summary.discovery_error and status == "ok":
+            if (summary.discovery_error or summary.failed or summary.error) and status == "ok":
                 status = "degraded"
             summary.status = status
             summary.cost_usd = self.store.llm_run_cost(run_id)
@@ -246,7 +271,7 @@ class Watcher:
                     discovery_error=summary.discovery_error,
                 )
                 summary.brief_path = str(path)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - brief failure recorded on the run row
                 summary.error = summary.error or f"brief failed: {exc}"
             self.store.finish_run(
                 run_id, status, summary.error or summary.discovery_error or None

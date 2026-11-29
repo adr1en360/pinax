@@ -28,7 +28,7 @@ def load_seed(path: Path) -> list[dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     entries = payload.get("items", payload) if isinstance(payload, dict) else payload
     if not isinstance(entries, list):
-        raise ValueError(f"{path} does not contain a list of seed items")
+        raise ValueError(f"{path} does not contain a list of seed items")  # noqa: TRY004
     return entries
 
 

@@ -50,19 +50,25 @@ async def _run(*, do_seed: bool, max_items: int | None, include_inbox: bool) -> 
     reader = ReaderAgent(gateway, llm, max_chars=settings.reader_max_chars)
     librarian = Librarian(gateway, llm)
 
-    if do_seed:
-        seeded = await seed_library(runtime=runtime, gateway=gateway)
-        print(f"seed: {seeded}")
+    await runtime.kill.start()
+    try:
+        if do_seed:
+            seeded = await seed_library(runtime=runtime, gateway=gateway)
+            print(f"seed: {seeded}")
 
-    async with AsyncSqliteSaver.from_conn_string(str(settings.checkpoints_path)) as saver:
-        watcher = Watcher(
-            runtime=runtime,
-            gateway=gateway,
-            reader=reader,
-            librarian=librarian,
-            checkpointer=saver,
-        )
-        summary = await watcher.run_once(max_items=max_items, include_inbox=include_inbox)
+        async with AsyncSqliteSaver.from_conn_string(str(settings.checkpoints_path)) as saver:
+            watcher = Watcher(
+                runtime=runtime,
+                gateway=gateway,
+                reader=reader,
+                librarian=librarian,
+                checkpointer=saver,
+            )
+            summary = await watcher.run_once(
+                max_items=max_items, include_inbox=include_inbox
+            )
+    finally:
+        await runtime.kill.stop()
 
     _print(summary.as_dict())
     if summary.brief_path:
@@ -70,13 +76,17 @@ async def _run(*, do_seed: bool, max_items: int | None, include_inbox: bool) -> 
     return 0 if summary.status in {"ok", "killed", "cost_cap"} else 1
 
 
-def _serve(*, seed: bool, port: int, autostart: bool) -> int:
+def _serve(
+    *, seed: bool, port: int, autostart: bool, max_items: int | None = None
+) -> int:
     import os
 
     import uvicorn
 
     from .web.app import create_app
 
+    if max_items:
+        os.environ["PINAX_MAX_ITEMS_PER_RUN"] = str(max_items)
     runtime = build_runtime()
     if seed:
         seeded = asyncio.run(seed_library(runtime=runtime, gateway=runtime.gateway()))
@@ -127,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.command == "demo",
             port=int(getattr(args, "port", 8000)),
             autostart=args.command == "demo" or not getattr(args, "no_autostart", False),
+            max_items=getattr(args, "max_items", None),
         )
 
     if args.command == "kill":

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Pinax brief{% endblock %}
+{% block bodyclass %}page-doc{% endblock %}
+{% block body %}
+<main class="library brief-page" id="main">
+  {% if has_brief %}
+  <article class="brief-doc">
+    {% if brief_run %}
+    <p class="brief-attr">From run <code>{{ brief_run }}</code></p>
+    {% endif %}
+    {{ brief_html|safe }}
+  </article>
+  {% else %}
+  <div class="empty brief-empty">
+    <h2>No brief yet</h2>
+    <p>The first run writes a brief here. It leads with what changed, then what to
+      read first, and it says plainly when discovery failed or returned nothing.</p>
+    <a class="btn" href="/">Go to console</a>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

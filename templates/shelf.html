@@ -1,45 +1,78 @@
 {% extends "base.html" %}
 {% block title %}Pinax shelf{% endblock %}
+{% block bodyclass %}page-doc{% endblock %}
 {% block body %}
-<main class="doc" id="main" style="grid-column:1 / -1">
-  <h1>Shelf</h1>
-  <p class="lede">{{ held }} papers the agent holds, grouped by shelf. It files a note,
-    draws the edges it decided on, and writes a brief. It never deletes: a rejected
-    document goes to quarantine, and every write is in the trace.</p>
+{% macro book(item, index) %}
+  {% set tag = 'a' if item.url else 'div' %}
+  <{{ tag }} class="book tone-{{ item.tone }} book-{{ index % 3 }}"
+    {% if item.url %}href="{{ item.url }}" target="_blank" rel="noopener"{% endif %}
+    title="{{ item.title }}"
+    aria-label="{{ item.title }}. {{ item.author_line }}. {{ item.year or 'No date' }}. Priority {{ item.priority }}. {{ item.claims }} claims.{% if item.relation_label %} {{ item.relation_label }}.{% endif %}">
+    <span class="book-top">
+      <span class="book-priority">P{{ item.priority }}</span>
+      {% if item.version > 1 %}<span class="book-edition">v{{ item.version }}</span>{% endif %}
+    </span>
+    <span class="book-title">{{ item.title }}</span>
+    <span class="book-foot">
+      <span class="book-author">{{ item.author_line }}</span>
+      <span class="book-meta">
+        <span>{{ item.year or 'n.d.' }}</span>
+        {% if item.claims %}<span>{{ item.claims }} claims</span>{% endif %}
+        {% if item.is_revision %}<span class="book-relation">revises</span>{% endif %}
+      </span>
+    </span>
+  </{{ tag }}>
+{% endmacro %}
 
-  {% for name, items in grouped %}
-  <section class="shelf-group" aria-labelledby="shelf-{{ name }}">
-    <h2 id="shelf-{{ name }}">{{ name }} · {{ items | length }}</h2>
-    {% for item in items %}
-    <div class="held">
-      <span class="title">{{ item.title }}</span>
-      <span class="meta">{{ item.year or 'n/a' }} · p{{ item.priority }} · {{ item.claims }} claims</span>
-      <span class="rel">{{ (item.relation ~ ' ' ~ item.related) if item.relation and item.related else '' }}</span>
-    </div>
+<main class="library" id="main">
+  <header class="library-head">
+    <h1>The shelf</h1>
+    <p class="lede">{{ held }} works the agent holds, across {{ grouped|length }}
+      {{ 'shelf' if grouped|length == 1 else 'shelves' }}. Each book is the latest
+      filed edition. The note, its edges, and the reason it was kept are in the trace.</p>
+  </header>
+
+  {% if grouped %}
+  <div class="shelves">
+    {% for name, items in grouped %}
+    <section class="shelf" aria-labelledby="shelf-{{ name }}">
+      <div class="shelf-head">
+        <h2 id="shelf-{{ name }}">{{ name|capitalize }}</h2>
+        <span class="shelf-count">{{ items|length }} {{ 'work' if items|length == 1 else 'works' }}</span>
+      </div>
+      <div class="book-row">
+        {% for item in items %}
+        <div class="book-slot">{{ book(item, loop.index0) }}</div>
+        {% endfor %}
+      </div>
+    </section>
     {% endfor %}
-  </section>
-  {% endfor %}
-
-  {% if not grouped %}
-  <div class="empty">
+  </div>
+  {% else %}
+  <div class="empty" style="text-align: center; max-width: 720px; padding-top: 80px;">
     <h2>The shelf is empty</h2>
-    <p>Run the agent, or load the starting library with <span class="muted">pinax seed</span>.</p>
+    <p>Start a run from the console. The first filed paper becomes the first book
+      here; revisions replace the edition, and nothing is deleted.</p>
+    <a class="btn" href="/">Go to console</a>
   </div>
   {% endif %}
 
   {% if quarantined %}
-  <section class="quarantine" aria-labelledby="quarantined">
-    <h2 id="quarantined">Quarantined</h2>
-    {% for item in quarantined %}
-    <div class="held">
-      <span class="title">{{ item.title }}</span>
-      <span class="meta">held out</span>
-      <span class="rel"></span>
-      <span class="why" style="grid-column:1 / -1">{{ item.reason }}</span>
+  <section class="quarantine" aria-labelledby="quarantine-head">
+    <div class="quarantine-head">
+      <h2 id="quarantine-head">Quarantine</h2>
+      <span class="quarantine-count">{{ quarantined|length }} held out</span>
     </div>
-    {% endfor %}
-    <p class="why">Nothing from a quarantined document enters the library. The raw text
-      is not copied into a note, and the audit row records why it was stopped.</p>
+    <p class="why">A document that carries instructions is treated as evidence, not
+      as an order. It never enters the library and it never reaches the model.</p>
+    <ul class="quarantine-list">
+      {% for item in quarantined %}
+      <li>
+        <span class="q-title">{{ item.title }}</span>
+        <span class="q-reason">{{ item.reason or 'Instruction-bearing content' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
   </section>
   {% endif %}
 </main>

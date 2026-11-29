@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ..gateway import Gateway
 from ..llm import LLMClient, LLMParseError
-from ..models import ReaderExtraction, ReaderOutput, RawItem
+from ..models import RawItem, ReaderExtraction, ReaderOutput
 from ..policy.capabilities import Capability
 from ..text import find_instructions, normalize_text, truncate
 

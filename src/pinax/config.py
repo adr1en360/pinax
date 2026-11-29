@@ -12,8 +12,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Local development keeps the real key outside the repo. The repo's own .env wins.
 for _env_file in (REPO_ROOT / ".env", REPO_ROOT.parent / ".env"):
-    if _env_file.exists():
-        load_dotenv(_env_file, override=False)
+    try:
+        if _env_file.exists():
+            load_dotenv(_env_file, override=False)
+    except OSError:
+        pass
 
 
 class Settings(BaseSettings):

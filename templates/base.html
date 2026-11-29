@@ -3,36 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pinax: a personal research librarian that watches arXiv, reads papers, and writes reading briefs.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <title>{% block title %}Pinax{% endblock %}</title>
   <link rel="stylesheet" href="/static/app.css">
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <header class="top">
-    <div class="brand">PINAX<span>.</span></div>
+    <div class="brand">Pinax<span>.</span></div>
     <nav class="nav" aria-label="Sections">
       <a href="/" {% if page == 'monitor' %}aria-current="page"{% endif %}>Console</a>
       <a href="/shelf" {% if page == 'shelf' %}aria-current="page"{% endif %}>Shelf</a>
+      <a href="/brief" {% if page == 'brief' %}aria-current="page"{% endif %}>Brief</a>
     </nav>
     <div class="spacer"></div>
     <div class="status" id="status" role="status" aria-live="polite"
          data-state="{{ 'killed' if killed else ('running' if busy else 'idle') }}">
-      <span class="dot" aria-hidden="true"></span>
       <span id="status-word">{{ 'stopped' if killed else ('running' if busy else 'idle') }}</span>
     </div>
-    <button class="btn" id="run-btn" type="button">Start run</button>
-    <button class="btn btn-danger" id="kill-btn" type="button">Stop run</button>
+    <button class="btn btn-primary" id="run-btn" type="button"
+            {% if busy or killed %}disabled{% endif %}>{{ 'Running' if busy else 'Start run' }}</button>
+    <button class="btn btn-danger" id="kill-btn" type="button"
+            {% if not busy or killed %}disabled{% endif %}>Stop run</button>
+    <button class="btn btn-resume" id="resume-btn" type="button"
+            {% if not killed %}hidden{% endif %} {% if busy %}disabled{% endif %}>Resume</button>
   </header>
 
   {% block body %}{% endblock %}
 
   <footer class="strip">
-    <span><b>{{ held }}</b> held</span>
+    <span><b>{{ held }}</b> works held</span>
     <span><b>{{ quarantined|default(0) }}</b> quarantined</span>
-    <span><b>${{ '%.4f'|format(run_cost|default(0.0)) }}</b> this run</span>
-    <span class="right"><b>${{ '%.4f'|format(day.cost_usd|default(0.0)) }}</b> today
-      {% if model is defined %}· {{ model }}{% endif %}</span>
+    <span><b>${{ '%.4f'|format(run_cost|default(0.0)) }}</b> {{ run_label|default('this run') }}</span>
+    <span class="right"><b>${{ '%.4f'|format(day.cost_usd|default(0.0)) }}</b> today</span>
+    {% if model is defined %}<span>{{ model }}</span>{% endif %}
   </footer>
 </div>
 <script src="/static/app.js" defer></script>

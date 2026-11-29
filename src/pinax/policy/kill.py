@@ -41,4 +41,8 @@ class KillSwitch:
         while True:
             if self.path.exists():
                 self._event.set()
+            elif self._event.is_set():
+                # A `pinax resume` from another process removes the file. Mirror
+                # that removal so a live run can actually be resumed.
+                self._event.clear()
             await asyncio.sleep(0.5)
