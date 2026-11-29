@@ -55,10 +55,8 @@
 
   {% if not events %}
   <div class="empty" style="padding-left: var(--pad);">
-    <h2>Nothing has run yet</h2>
-    <p>Start a run: the agent polls arXiv, reads each new paper through the tool-less
-      Reader, decides against your library, files it, and writes a brief. Every step
-      lands here with its rule id, hash and cost.</p>
+    <h2>No runs yet</h2>
+    <p>Start a run and every step lands here, as it happens.</p>
     <button class="btn btn-primary" type="button" data-action="run">Start run</button>
   </div>
   {% endif %}
@@ -92,8 +90,7 @@
     {% endif %}
     {% else %}
     <div class="trace">
-      <p class="muted trace-hint">Select a row to see the arguments, hashes and cost
-        the agent recorded for it.</p>
+      <p class="muted trace-hint">Select a call to inspect it.</p>
     </div>
     {% endif %}
   </div>

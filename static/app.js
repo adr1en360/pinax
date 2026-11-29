@@ -201,7 +201,7 @@
 
     if (li.dataset.status === "blocked") {
       traceEl.appendChild(
-        el("div", "callout", "Blocked by " + li.dataset.rule + ". The call did not run, and this audit row is the evidence a human can replay.")
+        el("div", "callout", "Blocked by " + li.dataset.rule + ". The call did not run.")
       );
     }
   }
